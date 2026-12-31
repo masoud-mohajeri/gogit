@@ -39,7 +39,7 @@ The default browser opens automatically. Leave the process running and press Ctr
 - **File history** searches tracked paths. You can also open it from a diff. Toggle between Git’s rename detection and exact-path history across refs. Git infers renames by similarity. Copies, merges, shallow clones and rewritten history can affect results.
 - **Blame** shows each line of a committed file with its author and source commit. Hover over the short hash for the original subject.
 
-Search results and file histories omit graph edges because intermediate parents may be absent. Drag panel borders to resize the workspace.
+Search results and file histories omit graph edges because intermediate parents may be absent. Drag a panel divider or focus it and use the arrow keys to resize. Double-click the divider or press Enter to restore its default size. In narrow windows, use the sidebar button to open navigation.
 
 ## Stage and commit
 
@@ -88,7 +88,7 @@ make dev REPO=/path/to/worktree
 make build test lint
 go test -bench=. -benchmem ./internal/graph ./internal/repository
 cd web
-BROWSER_CHANNEL=chrome pnpm exec playwright test history.spec.mjs
+BROWSER_CHANNEL=chrome pnpm exec playwright test
 ```
 
 Development uses Vite on 127.0.0.1:5173. Production embeds React, Monaco, [Inter](web/public/licenses/Inter.txt) and [JetBrains Mono](web/public/licenses/JetBrainsMono.txt). Only Git and the executable are needed after building. Set `GOGIT_DEMO` to an existing output directory when running Playwright to capture the demo frames.

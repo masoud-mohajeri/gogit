@@ -83,7 +83,9 @@ export function Inspector({
               onClick={() => select(i)}
             >
               <span className={"status " + f.Status}>{f.Status}</span>
-              <code>{f.Path}</code>
+              <code className="filePath">
+                <bdi>{f.Path}</bdi>
+              </code>
             </button>
           ))}
         </div>
@@ -126,10 +128,16 @@ export function DiffView({
     <div className="diff">
       <div className="bar">
         <FileCode2 />
-        <code>{path || "Diff"}</code>
+        <code className="filePath" title={path}>
+          <bdi>{path || "Diff"}</bdi>
+        </code>
         <span className="grow" />
         {hash && path && (
-          <button className="historyLink" onClick={() => setBlame(!blame)}>
+          <button
+            aria-pressed={blame}
+            className="historyLink"
+            onClick={() => setBlame(!blame)}
+          >
             {blame ? "Diff" : "Blame"}
           </button>
         )}
@@ -139,14 +147,14 @@ export function DiffView({
           </button>
         )}
         {patch && (
-          <>
+          <span className="diffStats">
             <b className="A">
               +{lines.filter((l) => /^\+/.test(l) && hunk >= 0).length}
             </b>
             <b className="D">
               −{lines.filter((l) => /^-/.test(l) && hunk >= 0).length}
             </b>
-          </>
+          </span>
         )}
       </div>
       {blame && path && hash ? (

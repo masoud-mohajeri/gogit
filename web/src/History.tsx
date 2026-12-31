@@ -8,6 +8,10 @@ import {
   Cloud,
   Search,
   GitCommitHorizontal,
+  Copy,
+  GitCompare,
+  PanelBottom,
+  GitGraph,
 } from "lucide-react";
 import { type Ref, type Page, get } from "./api";
 import { Graph } from "./Graph";
@@ -122,13 +126,28 @@ export function History({
       void fetchNextPage({ cancelRefetch: false });
   }
   useEffect(() => {
+    if (!menu) return;
+    const dismiss = (e: Event) => {
+      if (!(e.target instanceof Element && e.target.closest(".context")))
+        show(undefined);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [menu]);
+  useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === "Escape") {
         show(undefined);
         return;
       }
       if (
-        document.activeElement?.closest("[role=dialog]") ||
+        document.activeElement?.closest(
+          "[role=dialog],.context,[role=separator]",
+        ) ||
+        e.target instanceof HTMLSelectElement ||
+        (e.key === "Enter" &&
+          e.target instanceof HTMLButtonElement &&
+          !e.target.classList.contains("row")) ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
         !current
@@ -156,11 +175,11 @@ export function History({
       onClick={() => show(undefined)}
       style={
         {
-          "--graph": filtered ? "36px" : Math.max(100, 40 + max * 16) + "px",
+          "--lanes": 40 + max * 16 + "px",
         } as React.CSSProperties
       }
     >
-      <section className="table">
+      <section className={filtered ? "table filtered" : "table"}>
         <div className="grid columns">
           <span>{filtered ? <Search /> : "Graph"}</span>
           <span>Commit message</span>
@@ -171,12 +190,16 @@ export function History({
         <div
           className="scroll"
           ref={view}
-          onScroll={(e) => loadNearEnd(e.currentTarget)}
+          onScroll={(e) => {
+            if (menu) show(undefined);
+            loadNearEnd(e.currentTarget);
+          }}
         >
           <div style={{ height: virtual.getTotalSize(), position: "relative" }}>
             {items.map((v) => {
               const r = rows[v.index],
                 isHead = r.Hash === head;
+              const decorations = labels.get(r.Hash) ?? [];
               const active =
                 r.Hash === current.Hash || selected.includes(r.Hash);
               return (
@@ -190,8 +213,8 @@ export function History({
                     set([r.Hash]);
                     show({
                       hash: r.Hash,
-                      x: Math.min(innerWidth - 195, e.clientX),
-                      y: Math.min(innerHeight - 130, e.clientY),
+                      x: Math.max(6, Math.min(innerWidth - 218, e.clientX)),
+                      y: Math.max(6, Math.min(innerHeight - 134, e.clientY)),
                     });
                   }}
                   onClick={(e) => {
@@ -218,9 +241,19 @@ export function History({
                   ) : (
                     <Graph row={r} head={isHead} />
                   )}
-                  <span className="subject">
+                  <span
+                    className={
+                      decorations.length > 1 ? "subject multiple" : "subject"
+                    }
+                    title={decorations.map((d) => d.Name).join(", ")}
+                  >
                     {isHead && <i className="head">HEAD</i>}
-                    {labels.get(r.Hash)?.map((l) => (
+                    {decorations.length > 1 && (
+                      <i className="moreRefs compactRefs">
+                        {decorations.length} refs
+                      </i>
+                    )}
+                    {decorations.slice(0, 2).map((l) => (
                       <i
                         key={l.Kind + l.Name}
                         title={l.Name}
@@ -236,7 +269,20 @@ export function History({
                         <span>{l.Name}</span>
                       </i>
                     ))}
-                    <span title={r.Subject}>{r.Subject || "(no subject)"}</span>
+                    {decorations.length > 2 && (
+                      <i
+                        className="moreRefs"
+                        title={decorations
+                          .slice(2)
+                          .map((d) => d.Name)
+                          .join(", ")}
+                      >
+                        +{decorations.length - 2}
+                      </i>
+                    )}
+                    <span className="summaryText" title={r.Subject}>
+                      {r.Subject || "(no subject)"}
+                    </span>
                   </span>
                   <span title={r.Author}>{r.Author}</span>
                   <code
@@ -262,9 +308,17 @@ export function History({
             <center>Loading history…</center>
           ) : (
             !rows.length && (
-              <center>
-                {filtered ? "No matching commits" : "No commits yet"}
-              </center>
+              <div className="emptyState">
+                {filtered ? <Search /> : <GitGraph />}
+                <b>{filtered ? "No matching commits" : "No commits yet"}</b>
+                <small>
+                  {query
+                    ? "Try another commit message."
+                    : path
+                      ? "No history found for this path."
+                      : "New commits will appear here."}
+                </small>
+              </div>
             )
           )}
         </div>
@@ -288,14 +342,21 @@ export function History({
       )}
       {menu && (
         <div className="context" style={{ top: menu.y, left: menu.x }}>
-          <button onClick={() => clipboard.copy(menu.hash)}>Copy hash</button>
+          <button onClick={() => clipboard.copy(menu.hash)}>
+            <Copy />
+            Copy hash
+          </button>
           <button
             disabled={!head || head === menu.hash}
             onClick={() => set([head, menu.hash])}
           >
+            <GitCompare />
             Compare with HEAD
           </button>
-          <button onClick={() => set([menu.hash])}>View details</button>
+          <button onClick={() => set([menu.hash])}>
+            <PanelBottom />
+            View details
+          </button>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef } from "react";
 import { MantineProvider, Modal, Loader } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
+import { useDebouncedValue, useMediaQuery } from "@mantine/hooks";
 import {
   QueryClient,
   QueryClientProvider,
@@ -64,6 +64,7 @@ function App() {
   const [follow, setFollow] = useState(true);
   const [picker, setPicker] = useState(false);
   function fileHistory(file: string) {
+    showDrawer(false);
     setWorking(false);
     setPicker(false);
     setPath(file);
@@ -75,18 +76,33 @@ function App() {
   const [search, change] = useState("");
   const [query] = useDebouncedValue(search.trim(), 250);
   const [panel, open] = useState("");
+  const narrow = useMediaQuery("(max-width: 760px)");
+  const [drawer, showDrawer] = useState(false);
   const [hidden, hide] = useState(false);
+  const sidebarVisible = narrow ? drawer : !hidden;
+  const toggleSidebar = () => (narrow ? showDrawer(!drawer) : hide(!hidden));
+  const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+  function focusSearch() {
+    setWorking(false);
+    open("");
+    requestAnimationFrame(() => input.current?.focus());
+  }
   const [live, status] = useState(false);
   const { side, files, bottom } = usePrefs();
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => watch(refresh, status), []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.target instanceof HTMLTextAreaElement)
+      if (e.key === "Escape") showDrawer(false);
+      if (
+        !(e.metaKey || e.ctrlKey) ||
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target instanceof HTMLInputElement && e.target !== input.current)
+      )
         return;
       const k = e.key.toLowerCase();
       if (k === "k") open("Commands");
-      else if (k === "f") input.current?.focus();
+      else if (k === "f") focusSearch();
       else if (k === "r") refresh();
       else return;
       e.preventDefault();
@@ -101,6 +117,7 @@ function App() {
   const select = (r?: Ref) => {
     setWorking(false);
     setPath("");
+    showDrawer(false);
     choose(r ? r.Kind + "/" + r.Name : "");
     change("");
     open("");
@@ -121,7 +138,13 @@ function App() {
           <GitFork />
           gogit
         </strong>
-        <button title="Toggle sidebar" onClick={() => hide(!hidden)}>
+        <button
+          className="sidebarToggle"
+          title="Toggle sidebar"
+          aria-label="Toggle sidebar"
+          aria-expanded={sidebarVisible}
+          onClick={toggleSidebar}
+        >
           <PanelLeft />
         </button>
         <div className="repo" title={data.Name}>
@@ -138,19 +161,40 @@ function App() {
         <button title="Refresh repository" onClick={refresh}>
           <RefreshCw />
         </button>
-        <button title="Command palette" onClick={() => open("Commands")}>
+        <button
+          aria-label="Command palette"
+          title="Command palette"
+          onClick={() => open("Commands")}
+        >
           <Command />
-          <kbd>⌘ K</kbd>
+          <kbd>{modifier} K</kbd>
         </button>
         <button title="Settings" onClick={() => open("Settings")}>
           <Settings2 />
         </button>
       </header>
       <main>
-        {!hidden && (
+        {sidebarVisible && (
           <>
-            <aside className="scroll">
-              <div className="section">Repository</div>
+            {narrow && (
+              <button
+                className="navBackdrop"
+                aria-label="Close sidebar"
+                onClick={() => showDrawer(false)}
+              />
+            )}
+            <aside aria-label="Repository navigation" className="scroll">
+              <div className="section">
+                Repository
+                {narrow && (
+                  <button
+                    aria-label="Close navigation"
+                    onClick={() => showDrawer(false)}
+                  >
+                    <X />
+                  </button>
+                )}
+              </div>
               <button
                 className={!working && !path && !chosen ? "chosen" : ""}
                 onClick={() => select()}
@@ -160,14 +204,20 @@ function App() {
               </button>
               <button
                 className={working ? "chosen" : ""}
-                onClick={() => setWorking(true)}
+                onClick={() => {
+                  showDrawer(false);
+                  setWorking(true);
+                }}
               >
                 <Files />
                 Working tree
               </button>
               <button
                 className={!working && path ? "chosen" : ""}
-                onClick={() => setPicker(true)}
+                onClick={() => {
+                  showDrawer(false);
+                  setPicker(true);
+                }}
               >
                 <FileHistory />
                 File history
@@ -187,7 +237,7 @@ function App() {
                       <button
                         key={r.Name}
                         title={r.Name}
-                        className={chosen === r ? "chosen" : ""}
+                        className={!working && chosen === r ? "chosen" : ""}
                         onClick={() => select(r)}
                       >
                         <Icon />
@@ -197,7 +247,11 @@ function App() {
                         )}
                       </button>
                     ))}
-                    {!list.length && <small>None</small>}
+                    {!list.length && (
+                      <small>
+                        No {["local branches", "remote branches", "tags"][i]}
+                      </small>
+                    )}
                   </details>
                 );
               })}
@@ -216,8 +270,8 @@ function App() {
         )}
         {!working && (
           <article>
-            <div className="tools">
-              <Network />
+            <div className={path ? "tools fileTools" : "tools"}>
+              {path ? <FileHistory /> : <Network />}
               <b title={path}>{path || chosen?.Name || "Commit graph"}</b>
               {path && (
                 <>
@@ -240,7 +294,9 @@ function App() {
                 <input
                   ref={input}
                   type="search"
-                  placeholder="Search commit messages"
+                  placeholder={
+                    narrow ? "Search commits" : "Search commit messages"
+                  }
                   aria-label="Search commit messages"
                   value={search}
                   onChange={(e) => change(e.target.value)}
@@ -268,7 +324,9 @@ function App() {
       </main>
       <footer>
         <GitBranch />
-        {branch}
+        <span className="footerBranch" title={branch}>
+          {branch}
+        </span>
         <span className="grow" />
         {data.Readonly && (
           <>
@@ -282,7 +340,14 @@ function App() {
       {picker && (
         <FilePicker close={() => setPicker(false)} select={fileHistory} />
       )}
-      <Modal opened={!!panel} onClose={() => open("")} title={panel} centered>
+      <Modal
+        opened={!!panel}
+        onClose={() => open("")}
+        title={panel}
+        centered
+        returnFocus={false}
+        classNames={{ body: panel === "Commands" ? "commands" : "settings" }}
+      >
         {panel === "Settings" ? (
           <>
             <p>
@@ -290,6 +355,7 @@ function App() {
               in this browser.
             </p>
             <button
+              className="primary"
               onClick={() => {
                 usePrefs.setState(usePrefs.getInitialState());
                 hide(false);
@@ -303,12 +369,11 @@ function App() {
           <>
             <button
               onClick={() => {
-                open("");
-                setTimeout(() => input.current?.focus(), 250);
+                focusSearch();
               }}
             >
               <Search />
-              Search commits
+              Search commits<kbd>{modifier} F</kbd>
             </button>
             <button
               onClick={() => {
@@ -317,7 +382,7 @@ function App() {
               }}
             >
               <RefreshCw />
-              Refresh repository
+              Refresh repository<kbd>{modifier} R</kbd>
             </button>
             <button
               onClick={() => {
@@ -343,7 +408,7 @@ function App() {
             </button>
             <button
               onClick={() => {
-                hide(!hidden);
+                toggleSidebar();
                 open("");
               }}
             >

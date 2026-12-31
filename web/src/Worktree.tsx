@@ -175,7 +175,13 @@ export function Worktree({ readonly, onHistory, refresh }: Props) {
                     </button>
                   )}
                 </div>
-                {!items.length && <small>None</small>}
+                {!items.length && (
+                  <small>
+                    {side === "index"
+                      ? "No staged files"
+                      : "No unstaged changes"}
+                  </small>
+                )}
                 {items.map(({ file, status, id }) => {
                   const action = side === "index" ? "unstage" : "stage";
                   return (
@@ -192,7 +198,9 @@ export function Worktree({ readonly, onHistory, refresh }: Props) {
                         }
                       >
                         <span className={"status " + status}>{status}</span>
-                        <code>{file.Path}</code>
+                        <code className="filePath">
+                          <bdi>{file.Path}</bdi>
+                        </code>
                       </button>
                       {!readonly && (
                         <button
@@ -227,6 +235,7 @@ export function Worktree({ readonly, onHistory, refresh }: Props) {
                   <button
                     key={m}
                     disabled={mutation.isPending || (!head && i > 0)}
+                    aria-pressed={mode === m}
                     className={mode === m ? "chosen" : ""}
                     onClick={() => setMode(m)}
                   >
@@ -236,7 +245,10 @@ export function Worktree({ readonly, onHistory, refresh }: Props) {
               </div>
               {mode === "fixup" ? (
                 <>
-                  <input
+                  <textarea
+                    rows={2}
+                    className="targetHash"
+                    spellCheck={false}
                     aria-label="Target commit hash"
                     placeholder="Target commit hash"
                     value={target}
@@ -296,6 +308,7 @@ export function Worktree({ readonly, onHistory, refresh }: Props) {
         />
       </section>
       <Modal
+        classNames={{ body: "confirmation" }}
         opened={!!confirm}
         centered
         onClose={() => ask(undefined)}
@@ -337,7 +350,9 @@ export function Worktree({ readonly, onHistory, refresh }: Props) {
             </button>
           </>
         )}
-        <button onClick={() => ask(undefined)}>Cancel</button>
+        <button className="cancel" onClick={() => ask(undefined)}>
+          Cancel
+        </button>
       </Modal>
     </>
   );

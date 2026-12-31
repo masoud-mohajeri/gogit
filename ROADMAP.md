@@ -12,7 +12,7 @@
 
 Phases 1 and 2 delivered the initial history viewer. Verified embedded production build, API authentication, Git fixtures, graph layout, hot reload connection, Chrome navigation and responsive panels on macOS. Windows and Linux amd64 cross-compile. Native runtime tests there remain open.
 
-Remaining history work includes unpushed indicators, comparisons, wider graph navigation, bounded client page retention, deep-history profiling and additional accessibility checks. Phase 3 is in progress. No Git editor integration, release automation or package publishing yet. Choose an open-source license before public distribution.
+The UI pass adds responsive navigation, compact inspector layouts, keyboard resizing and consistent control spacing. Chrome checks covered 390–1440 px widths, keyboard and pointer resizing, navigation, and pagination with 1 and 211 commits. Remaining history work includes unpushed indicators, wider graph navigation, bounded client page retention, deep-history profiling and additional accessibility checks. Phase 3 is in progress. No Git editor integration, release automation or package publishing yet. Choose an open-source license before public distribution.
 
 ## Phase 3 progress
 

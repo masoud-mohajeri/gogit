@@ -107,7 +107,7 @@ function SyncDialog({
         ) : (
           <>
             <div>
-              Remote{" "}
+              <span>Remote</span>
               <select
                 aria-label="Remote"
                 value={plan.Remote}

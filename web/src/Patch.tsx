@@ -33,7 +33,7 @@ monaco.editor.defineTheme("graphite", {
   colors: {
     "editor.background": "#111419",
     "editor.foreground": "#d7dee8",
-    "editorLineNumber.foreground": "#657081",
+    "editorLineNumber.foreground": "#8290a4",
   },
 });
 export default function Patch({ text }: { text: string }) {
@@ -75,7 +75,7 @@ export default function Patch({ text }: { text: string }) {
       renderLineHighlight: "none",
       lineNumbers: text.startsWith("@@ ") ? (n) => numbers[n - 1] ?? "" : "off",
       lineNumbersMinChars: 13,
-      padding: { top: 8 },
+      padding: { top: 12, bottom: 12 },
       ariaLabel: "Commit patch",
     });
     editor.createDecorationsCollection(

@@ -25,6 +25,8 @@ React uses TanStack Query for caching and cancellation. An authenticated fetch s
 
 TanStack Virtual positions an SVG and commit metadata together in each 34-pixel row. Zustand persists panel sizes per browser origin. A different port creates a new origin. Monaco and its worker are bundled locally and loaded on demand. A small Monarch tokenizer colors unified patch syntax and common source tokens. Full language services are outside this milestone.
 
+The workspace uses container queries so table columns and inspector panes adapt to the available panel width. Below 761 pixels of viewport width the sidebar opens over the workspace. Splitters support pointer dragging, keyboard resizing and individual resets.
+
 History requests the next cursor on scroll within 12 rows of the end. Rendering a short list or refreshing existing rows does not trigger pagination. Only the initial load and next-page requests show the history loading indicator.
 
 ## Write API

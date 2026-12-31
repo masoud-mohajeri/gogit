@@ -26,7 +26,10 @@ export function BranchPicker({
   return (
     <Popover
       opened={open}
-      onChange={set}
+      onChange={(opened) => {
+        set(opened);
+        if (!opened) search("");
+      }}
       position="bottom-start"
       width={300}
       trapFocus
@@ -35,7 +38,10 @@ export function BranchPicker({
         <button
           className="branch"
           title="Filter by branch"
-          onClick={() => set(!open)}
+          onClick={() => {
+            search("");
+            set(!open);
+          }}
         >
           <GitBranch />
           <span>{name}</span>
@@ -108,7 +114,9 @@ export function FilePicker({
           {list.slice(0, 200).map((p) => (
             <button key={p} title={p} onClick={() => select(p)}>
               <File />
-              <code>{p}</code>
+              <code className="filePath">
+                <bdi>{p}</bdi>
+              </code>
             </button>
           ))}
           {list.length > 200 && (

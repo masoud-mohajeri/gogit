@@ -1,10 +1,14 @@
 :root {
+  --gutter: 16px;
+  --control: 32px;
+  --hover: #242a34;
+  --selected: #1c3555;
   --bg: #111419;
   --panel: #16191f;
   --raised: #1b1f26;
   --line: #2a303a;
   --text: #dbe0e9;
-  --muted: #919bab;
+  --muted: #a0abbd;
   --blue: #77afff;
   color-scheme: dark;
 }
@@ -25,11 +29,22 @@ body {
 #app {
   height: 100dvh;
   display: grid;
-  grid-template-rows: 54px 1fr 26px;
+  grid-template-rows: 56px minmax(0, 1fr) 28px;
   background: var(--bg);
 }
-#app
-  :is(header, footer, main, article, section, aside, div, span, button, code) {
+:where(#app)
+  :where(
+    header,
+    footer,
+    main,
+    article,
+    section,
+    aside,
+    div,
+    span,
+    button,
+    code
+  ) {
   min-width: 0;
   min-height: 0;
 }
@@ -48,7 +63,7 @@ i,
 main {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 #app > header,
 footer,
@@ -57,19 +72,19 @@ footer,
 .columns {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
-  padding: 0 15px;
+  padding: 0 var(--gutter);
 }
 #app > header {
   background: var(--raised);
-  gap: 5px;
+  gap: 4px;
 }
 strong {
   font-size: 20px;
   letter-spacing: -0.7px;
   color: white;
-  padding-right: 19px;
+  padding-right: 16px;
   border-right: 1px solid #383f4a;
-  margin-right: 6px;
+  margin-right: 8px;
 }
 svg.lucide {
   width: 16px;
@@ -92,21 +107,25 @@ button {
   border: 0;
   background: none;
   cursor: pointer;
-  padding: 7px 9px;
+  padding: 8px 10px;
   border-radius: 4px;
   text-align: left;
 }
-button:hover,
+button:enabled:hover,
 summary:hover {
-  background: #ffffff0a;
+  background: var(--hover);
   color: white;
 }
-button:focus-visible {
-  outline: 1px solid var(--blue);
-  outline-offset: -1px;
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
 }
 #app > header button {
-  color: #bec7d6;
+  height: var(--control);
+  color: #c6d0df;
+  justify-content: center;
+  white-space: nowrap;
 }
 .repo,
 .branch,
@@ -114,12 +133,12 @@ label {
   background: #12151b;
   border: 1px solid #303641;
   border-radius: 5px;
-  padding: 0 11px;
-  height: 32px;
-  max-width: 25vw;
+  padding: 0 10px;
+  height: var(--control);
+  max-width: 24vw;
 }
 .repo {
-  margin: 0 3px 0 6px;
+  margin: 0 4px;
   font-weight: 550;
 }
 #app > header .branch,
@@ -145,9 +164,10 @@ main,
   gap: 0;
 }
 aside {
-  width: min(var(--side), 33vw);
+  width: clamp(184px, var(--side), min(32vw, 360px));
+  flex: none;
   background: var(--panel);
-  padding: 0 9px;
+  padding: 0 8px 16px;
 }
 .scroll {
   overflow: auto;
@@ -162,8 +182,9 @@ aside {
   color: var(--muted);
 }
 .section {
-  padding: 18px 9px 9px;
-  gap: 5px;
+  padding: 12px 8px 8px;
+  gap: 8px;
+  line-height: 16px;
 }
 summary {
   cursor: pointer;
@@ -186,27 +207,27 @@ em {
 aside button,
 .inspector .filesPanel .scroll button {
   width: 100%;
-  height: 31px;
+  height: 32px;
   flex: none;
 }
 aside button svg {
   color: #a1aaba;
 }
 aside details button {
-  padding-left: 20px;
+  padding-left: 16px;
 }
 aside details {
-  margin-top: 10px;
+  margin-top: 12px;
   border-top: 1px solid var(--line);
 }
 aside small {
-  padding-left: 22px;
+  padding: 0 16px 4px;
 }
 .check {
   margin-left: auto;
 }
 button.chosen {
-  background: #1d3554;
+  background: var(--selected);
   color: #deecff;
 }
 aside .chosen,
@@ -227,44 +248,51 @@ article,
 .tools {
   height: 48px;
   flex: none;
-  gap: 9px;
+  gap: 8px;
 }
 .tools b {
   font-size: 14px;
 }
 label {
-  height: 29px;
-  width: 260px;
+  width: 272px;
   color: var(--muted);
 }
 input {
-  font: 12px inherit;
+  font: inherit;
+  font-size: 12px;
+  min-width: 0;
   color: var(--text);
   outline: none;
   background: none;
   border: 0;
   width: 100%;
 }
-label:focus-within {
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+label:focus-within,
+.composer :is(input, textarea):focus {
+  box-shadow: 0 0 0 2px #427de82e;
   border-color: var(--blue);
 }
 .grid {
   display: grid;
   grid-template-columns:
-    var(--graph) minmax(110px, 1fr) minmax(96px, 15%)
-    92px 82px;
+    var(--graph) minmax(0, 1fr) minmax(96px, 16%)
+    96px 88px;
   gap: 0;
   align-items: center;
   width: 100%;
   padding: 0;
 }
 .columns {
-  height: 31px;
+  height: 32px;
   background: var(--raised);
   flex: none;
 }
 .columns span:first-child {
-  padding-left: 14px;
+  padding-left: var(--gutter);
 }
 .row {
   position: absolute;
@@ -272,7 +300,7 @@ label:focus-within {
   height: 34px;
   border-radius: 0;
   font-size: 12px;
-  color: #9faaba;
+  color: #adb7c7;
 }
 .row.chosen,
 .filesPanel .chosen {
@@ -287,8 +315,9 @@ label:focus-within {
 .subject {
   font-size: 13px;
   color: var(--text);
-  gap: 5px;
-  padding-right: 14px;
+  gap: 6px;
+  overflow: hidden;
+  padding-right: var(--gutter);
 }
 .row span:not(.subject),
 code,
@@ -301,7 +330,7 @@ aside span,
   text-overflow: ellipsis;
 }
 .row > span:not(.subject) {
-  padding-right: 8px;
+  padding-right: 12px;
 }
 code {
   font:
@@ -317,11 +346,13 @@ i {
   font: 500 11px system-ui;
   gap: 4px;
   border-radius: 4px;
-  padding: 1px 6px;
+  padding: 2px 6px;
+  line-height: 14px;
   color: #69d9ae;
   border: 1px solid #295748;
   background: #17342e;
-  max-width: 145px;
+  max-width: min(154px, 32%);
+  overflow: hidden;
   flex-shrink: 1;
 }
 i svg.lucide,
@@ -347,22 +378,22 @@ i.tags {
   border-color: #5c492b;
 }
 .inspector {
-  height: var(--bottom);
+  height: clamp(min(190px, 52%), var(--bottom), max(52%, calc(100% - 150px)));
   flex: none;
 }
 .filesPanel {
-  width: min(var(--files), 44%);
+  width: min(max(224px, var(--files)), 44%);
   flex: none;
   background: var(--panel);
 }
 .bar {
-  height: 37px;
+  height: 40px;
   flex: none;
   background: var(--raised);
   gap: 8px;
 }
 .bar button {
-  padding: 3px;
+  padding: 6px;
 }
 .bar svg {
   color: var(--muted);
@@ -371,7 +402,7 @@ i.tags {
   white-space: pre-wrap;
   overflow: auto;
   overflow-wrap: anywhere;
-  padding: 12px 15px;
+  padding: 12px var(--gutter);
   line-height: 1.45;
   max-height: 36%;
   flex: none;
@@ -384,12 +415,12 @@ small {
   margin-top: 5px;
 }
 .filesPanel .section {
-  padding: 10px 15px;
+  padding: 10px var(--gutter);
   flex: none;
 }
 .filesPanel .scroll button {
   border-radius: 0;
-  padding: 0 16px;
+  padding: 0 var(--gutter);
 }
 .status {
   font: 600 12px monospace;
@@ -432,10 +463,10 @@ small {
 .split:after {
   content: "";
   position: absolute;
-  inset: 0 -3px;
+  inset: 0 -4px;
 }
 .split.bottom:after {
-  inset: -3px 0;
+  inset: -4px 0;
 }
 .split:hover,
 .split.active {
@@ -458,60 +489,17 @@ u.live {
   background: #51d298;
 }
 center {
-  padding: 34px;
+  padding: 28px var(--gutter);
   color: var(--muted);
 }
 .context {
   position: fixed;
-  z-index: 5;
+  z-index: 40;
   background: var(--raised);
-  padding: 8px;
+  padding: 4px;
+  width: 208px;
   border: 1px solid #424954;
   border-radius: 5px;
-}
-.context button:first-child {
-  display: inline-flex;
-}
-@media (max-width: 1000px) {
-  .grid {
-    grid-template-columns: var(--graph) minmax(90px, 1fr) 85px 68px;
-  }
-  .grid > :nth-child(3) {
-    display: none;
-  }
-  kbd {
-    display: none;
-  }
-}
-@media (max-width: 760px) {
-  aside,
-  .side,
-  .grid > :last-child,
-  .repo svg,
-  .branch svg:last-child,
-  #app > header button:first-of-type {
-    display: none;
-  }
-  .grid {
-    grid-template-columns: var(--graph) minmax(90px, 1fr) 72px;
-  }
-  .tools label {
-    width: 45%;
-  }
-  .bar {
-    padding: 0 8px;
-  }
-  .filesPanel {
-    width: 38%;
-  }
-  strong {
-    padding: 0;
-    border: 0;
-  }
-  #app > header {
-    padding: 0 6px;
-    gap: 0;
-  }
 }
 body,
 button,
@@ -546,11 +534,12 @@ code,
   margin-bottom: 8px;
 }
 .picker .scroll {
-  max-height: 310px;
+  max-height: min(360px, 55dvh);
 }
 .picker button {
   width: 100%;
   overflow-wrap: anywhere;
+  min-height: 34px;
 }
 .picker .scroll button:hover {
   background: #253c59;
@@ -565,36 +554,39 @@ code,
   overflow: hidden;
 }
 .changes .filesPanel {
-  width: min(max(290px, var(--files)), 50%);
+  width: min(max(320px, var(--files)), 55%);
 }
 .changes .changeList {
   flex: 1;
   padding-bottom: 12px;
 }
 .changeList small {
-  margin-left: 16px;
+  padding: 0 var(--gutter) 12px;
 }
 .change {
   display: flex;
   align-items: center;
 }
 .change.chosen {
-  background: #203957;
+  background: var(--selected);
 }
 .change button:first-child {
   flex: 1;
 }
 .change button:last-child:not(:first-child) {
-  width: 34px;
+  width: 32px;
+  margin-right: 6px;
   padding: 0;
   justify-content: center;
   color: var(--blue);
 }
 .composer {
-  padding: 12px;
+  padding: 14px var(--gutter);
+  max-height: 65%;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--line);
   display: grid;
-  gap: 10px;
+  gap: 12px;
   overflow: auto;
 }
 .composer textarea,
@@ -603,7 +595,8 @@ code,
   border-radius: 4px;
   border: 1px solid #353d47;
   background: #101319;
-  padding: 9px;
+  padding: 10px 12px;
+  line-height: 1.5;
   color: var(--text);
   font-size: 13px;
   width: 100%;
@@ -611,17 +604,20 @@ code,
 }
 .composer textarea {
   resize: vertical;
-  height: 100px;
+  height: clamp(72px, 13dvh, 144px);
   min-height: 60px;
 }
 .modes {
   display: flex;
   padding: 3px;
+  gap: 4px;
   background: var(--bg);
   border-radius: 5px;
 }
 .modes button {
   flex: 1;
+  padding: 6px;
+  height: 28px;
   justify-content: center;
   font-size: 12px;
 }
@@ -631,10 +627,12 @@ button.primary,
   font-weight: 550;
   background: #2968c9;
   color: white;
-  padding: 8px 12px;
+  padding: 8px 14px;
+  min-height: 34px;
+  white-space: nowrap;
 }
-button.primary:hover,
-.enable:hover {
+button.primary:enabled:hover,
+.enable:enabled:hover {
   background: #367ce3;
 }
 button:disabled {
@@ -661,27 +659,20 @@ button:disabled {
 .changeList {
   overflow-x: hidden;
 }
-.composer {
-  grid-template-columns: minmax(0, 1fr);
-}
-.modes button {
-  padding: 6px;
-}
+
 .grid.row > svg.lucide {
   margin-left: 12px;
 }
-.context {
-  min-width: 176px;
-}
+
 .context button {
   width: 100%;
   justify-content: flex-start;
-}
-.context button:first-child {
-  width: auto;
+  height: 36px;
 }
 .filesPanel .section .batch {
-  padding: 3px 5px;
+  padding: 5px 6px;
+  white-space: nowrap;
+  text-transform: none;
   color: var(--blue);
   font-size: 11px;
   letter-spacing: 0;
@@ -712,7 +703,7 @@ button:disabled {
 }
 .syncDialog {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
   font-size: 13px;
 }
@@ -748,8 +739,644 @@ button:disabled {
 .syncActions {
   justify-content: flex-end;
 }
+/* Toolbar and navigation */
+#app > header > button:not(.branch) {
+  flex: none;
+}
+#app > header > button:not(.branch, .syncButton) {
+  padding: 0 8px;
+}
+#app > header .syncButton {
+  gap: 6px;
+  padding: 0 10px;
+}
+#app > header button:hover:enabled {
+  color: white;
+  background: #2b3340;
+}
+#app > header .syncButton svg {
+  color: var(--blue);
+}
+#app > header .syncButton + .syncButton {
+  margin-right: 8px;
+}
+.repo svg,
+.picker svg,
+.commands svg,
+.context svg {
+  color: var(--muted);
+}
+aside > .section {
+  height: 44px;
+  padding-block: 0;
+  justify-content: space-between;
+}
+aside > button {
+  margin-bottom: 2px;
+}
+aside > .section button {
+  width: 32px;
+  justify-content: center;
+}
+aside summary.section {
+  padding: 8px;
+  min-height: 36px;
+  border-radius: 4px;
+}
+aside details {
+  padding-top: 6px;
+}
+aside button,
+.picker button,
+.commands button {
+  gap: 10px;
+}
+aside button {
+  padding-inline: 10px;
+}
+aside small,
+.picker small {
+  line-height: 1.55;
+}
+.picker small {
+  padding: 8px;
+}
+.footerBranch {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 60vw;
+}
+.tools button {
+  white-space: nowrap;
+  flex: none;
+}
+.tools .grow {
+  flex-basis: 0;
+}
+.tools label {
+  flex: none;
+  max-width: 45%;
+}
+.tools b {
+  min-width: 0;
+}
+.fileTools button {
+  font-size: 12px;
+}
+.fileTools b {
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* History and inspector */
+article {
+  container: workspace / inline-size;
+}
+.table {
+  --graph: max(var(--lanes), var(--graph-floor, 84px));
+  overflow-x: auto;
+}
+.table.filtered {
+  --graph: 36px;
+}
+.table > .scroll {
+  flex: 1;
+  overflow-x: hidden;
+}
+.table > .columns,
+.table > .scroll {
+  scrollbar-gutter: stable;
+}
+.table > .columns {
+  overflow: hidden;
+}
+.table > .columns,
+.table > .scroll {
+  min-width: calc(var(--graph) + 458px);
+}
+.compactRefs {
+  display: none;
+}
+.subject i.head,
+.subject i.moreRefs {
+  flex: none;
+  max-width: none;
+}
+.subject i:not(.head, .moreRefs) {
+  min-width: 30px;
+}
+.moreRefs {
+  color: #bfcbdf;
+  background: #293343;
+  border-color: #404c60;
+}
+.summaryText {
+  flex: 1 0 32%;
+  min-width: 0;
+}
+.copyHash {
+  width: fit-content;
+  padding: 4px 0;
+}
+.columns {
+  font-size: 10.5px;
+}
+.grid.row > svg.lucide {
+  color: var(--muted);
+}
+.row.chosen > span,
+.row.chosen > code {
+  color: #d5e7ff;
+}
+.row.chosen .summaryText {
+  color: white;
+}
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 32px 16px;
+}
+.emptyState svg.lucide {
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.emptyState small {
+  font-size: 12px;
+  margin: 0;
+}
+.filesPanel > .scroll {
+  flex: 1;
+}
+.filesPanel .section {
+  letter-spacing: 0.45px;
+}
+.filePath {
+  direction: rtl;
+  text-align: left;
+}
+.filePath bdi {
+  direction: ltr;
+}
+.filesPanel .status {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 11px;
+}
+.filesPanel .message b {
+  font-weight: 550;
+}
+.message small {
+  line-height: 1.5;
+}
+.bar {
+  gap: 8px;
+  white-space: nowrap;
+}
+.bar button {
+  flex: none;
+}
+.bar .historyLink {
+  padding: 5px 6px;
+}
+.bar .historyLink + .historyLink {
+  margin-left: -4px;
+}
+.diff {
+  container-type: inline-size;
+}
+.diffStats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font:
+    12px "JetBrains Mono Variable",
+    monospace;
+  padding-left: 10px;
+  border-left: 1px solid #38404c;
+  flex: none;
+}
+.blame > div {
+  padding: 5px var(--gutter);
+}
+.blame span {
+  padding-right: 12px;
+}
+.blame code:nth-child(3) {
+  color: var(--muted);
+  text-align: right;
+  padding-right: 14px;
+}
+.split:focus-visible {
+  background: var(--blue);
+}
+.split:is(:hover, .active, :focus-visible)::after {
+  background: #559dff30;
+}
+.split {
+  user-select: none;
+}
+@container (max-width: 800px) {
+  .grid {
+    grid-template-columns: var(--graph) minmax(0, 1fr) 88px 76px;
+  }
+  .grid > :nth-child(3) {
+    display: none;
+  }
+  .table > .columns,
+  .table > .scroll {
+    min-width: calc(var(--graph) + 374px);
+  }
+  .subject i {
+    font-size: 10px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .fileTools label {
+    max-width: 36%;
+  }
+}
+@container (max-width: 590px) {
+  .table {
+    --graph-floor: 64px;
+  }
+  .grid {
+    grid-template-columns: var(--graph) minmax(0, 1fr) 74px;
+  }
+  .grid > :last-child {
+    display: none;
+  }
+  .table > .columns,
+  .table > .scroll {
+    min-width: calc(var(--graph) + 260px);
+  }
+  .subject {
+    gap: 4px;
+    padding-right: 8px;
+  }
+  .subject i:not(.head, .moreRefs) {
+    max-width: 25%;
+    padding-inline: 4px;
+    min-width: 22px;
+  }
+  .subject i svg {
+    display: none;
+  }
+  .fileTools {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 8px;
+  }
+  .fileTools b {
+    flex: 1;
+  }
+  .fileTools .grow {
+    display: none;
+  }
+  .fileTools label {
+    width: 100%;
+    max-width: none;
+  }
+  .changes {
+    flex-direction: column;
+  }
+  .changes > .filesPanel {
+    width: 100%;
+    height: 55%;
+    border-bottom: 1px solid var(--line);
+  }
+  .changes > .files {
+    display: none;
+  }
+  .changes .composer {
+    padding-block: 8px;
+    gap: 8px;
+  }
+  .changes .composer textarea {
+    height: 64px;
+  }
+}
+@container workspace (max-width: 460px) {
+  .subject.multiple i:not(.head, .compactRefs) {
+    display: none;
+  }
+  .subject .compactRefs {
+    display: flex;
+  }
+  .columns span:first-child {
+    padding-left: 8px;
+  }
+  .tools label {
+    padding-inline: 8px;
+  }
+}
+@container (max-width: 420px) {
+  .diff .bar {
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .diffStats {
+    display: none;
+  }
+  .diff .historyLink {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}
+@container workspace (max-width: 540px) {
+  .inspector {
+    flex-direction: column;
+    height: clamp(47%, var(--bottom), 65%);
+  }
+  .inspector > .filesPanel {
+    width: 100%;
+    height: 42%;
+    border-bottom: 1px solid var(--line);
+  }
+  .inspector > .files {
+    display: none;
+  }
+  .inspector .bar {
+    height: 34px;
+  }
+  .inspector .filesPanel .section {
+    display: none;
+  }
+  .inspector .message {
+    padding: 6px var(--gutter);
+    max-height: 34%;
+  }
+  .inspector .message small {
+    margin-top: 2px;
+  }
+  .inspector .filesPanel > .scroll {
+    display: flex;
+    overflow-x: auto;
+  }
+  .inspector .filesPanel .scroll button {
+    width: auto;
+    max-width: 86%;
+    height: 100%;
+    min-height: 28px;
+    padding-inline: 12px;
+  }
+  .tools:not(.fileTools) > em {
+    display: none;
+  }
+  .tools:not(.fileTools) label {
+    max-width: 52%;
+  }
+}
+
+/* Staging and commit editor */
+.changeList > div + div {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+}
+.changeList .section {
+  flex-wrap: wrap;
+  min-height: 42px;
+}
+.changeList .section .batch {
+  margin-block: -4px;
+}
+.changeList .change button:last-child:not(:first-child) {
+  border-radius: 4px;
+  height: 26px;
+}
+.changeList .change button:last-child:hover:enabled {
+  background: #2c476a;
+  color: white;
+}
+.composer small {
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0;
+}
+.composer textarea.targetHash {
+  height: 62px;
+  resize: none;
+  overflow-wrap: anywhere;
+  font:
+    12px/1.6 "JetBrains Mono Variable",
+    monospace;
+}
+.composer [role="status"] {
+  color: #74d7b4;
+}
+.composer .modes .chosen {
+  box-shadow: none;
+  background: #28456a;
+}
+.composer .primary {
+  min-height: 36px;
+}
+.composer :is(textarea, input):focus {
+  outline: none;
+}
+
+/* Mantine renders dialogs and popovers outside the application root. */
+.mantine-Modal-content,
+.mantine-Popover-dropdown {
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid #343c49;
+  border-radius: 8px;
+  font:
+    13px/1.55 "Inter Variable",
+    sans-serif;
+}
+.mantine-Modal-header {
+  background: var(--raised);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 18px;
+  min-height: 52px;
+}
+.mantine-Modal-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.mantine-Modal-body {
+  padding: 18px;
+}
+.mantine-Modal-content .mantine-Modal-header + .mantine-Modal-body {
+  padding-top: 18px;
+}
+.mantine-Modal-body p {
+  margin: 0;
+  line-height: 1.6;
+}
+.mantine-Modal-body button {
+  min-height: 34px;
+}
+.mantine-Modal-body small {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.mantine-Popover-dropdown.picker {
+  padding: 10px;
+  max-width: calc(100vw - 20px);
+}
+.picker label {
+  height: 36px;
+}
+.picker code {
+  min-width: 0;
+}
+.picker button {
+  padding: 8px 10px;
+}
+.mantine-Modal-content .mantine-Modal-header + .commands {
+  padding: 8px;
+}
+.commands button {
+  width: 100%;
+  padding: 10px 12px;
+}
+.commands kbd {
+  margin-left: auto;
+}
+.settings,
+.confirmation {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.settings p,
+.confirmation p {
+  flex: 0 0 100%;
+  margin-bottom: 8px;
+}
+.confirmation .cancel {
+  order: -1;
+}
+.confirmation p {
+  order: -2;
+}
+.syncDialog code {
+  padding: 12px;
+  line-height: 1.6;
+}
+.syncDialog select {
+  padding: 9px 10px;
+  font: inherit;
+}
+.syncActions {
+  padding-top: 4px;
+}
+.syncDialog [role="status"] {
+  color: #78dbb7;
+}
+.context button {
+  padding: 8px 10px;
+}
+
+/* Compact windows keep navigation and repository actions accessible. */
+@media (max-width: 1000px) {
+  #app > header kbd {
+    display: none;
+  }
+  :root {
+    --gutter: 12px;
+  }
+}
 @media (max-width: 900px) {
   .syncButton span {
     display: none;
+  }
+  #app > header .syncButton {
+    padding: 0 8px;
+  }
+  #app > header .syncButton + .syncButton {
+    margin-right: 0;
+  }
+}
+@media (max-width: 760px) {
+  .side {
+    display: none;
+  }
+  aside {
+    position: fixed;
+    inset: 56px auto 28px 0;
+    width: min(290px, 86vw);
+    z-index: 51;
+    border-right: 1px solid var(--line);
+  }
+  .navBackdrop {
+    position: fixed;
+    inset: 56px 0 28px;
+    background: #0008;
+    z-index: 50;
+    border-radius: 0;
+  }
+  .navBackdrop:enabled:hover {
+    background: #0008;
+  }
+  strong {
+    padding-right: 0;
+    margin-right: 2px;
+    border: none;
+  }
+  .repo {
+    margin: 0;
+  }
+  #app > header {
+    gap: 2px;
+  }
+  #app > header > button:not(.branch) {
+    padding: 0 6px;
+  }
+}
+@media (max-width: 620px) {
+  .repo {
+    display: none;
+  }
+  #app > header .branch {
+    max-width: 35vw;
+    flex: 0 1 auto;
+    padding-inline: 6px;
+  }
+  #app > header {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 460px) {
+  strong {
+    font-size: 0;
+    gap: 0;
+  }
+  strong svg.lucide {
+    width: 24px;
+    height: 24px;
+  }
+  #app > header .branch svg:first-child {
+    display: none;
+  }
+  #app > header .branch {
+    gap: 2px;
+  }
+  .tools label {
+    padding: 0 8px;
+  }
+  .tools .enable {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .subject i.head {
+    font-size: 9px;
+    padding-inline: 3px;
   }
 }
