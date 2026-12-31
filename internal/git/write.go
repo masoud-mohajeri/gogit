@@ -19,8 +19,8 @@ var Timeout = errors.New("Git timed out. Check repository state before retrying.
 var shortHash = regexp.MustCompile("^[a-fA-F0-9]{4,64}$")
 
 type Mutation struct {
-	Version, Path, Mode, Message, Target string
-	Confirm                              bool
+	Version, Path, Mode, Message, Target, Remote string
+	Confirm                                      bool
 }
 
 func (r Repo) write(ctx context.Context, message string, args ...string) error {
@@ -45,7 +45,8 @@ func (r Repo) Apply(ctx context.Context, action string, in Mutation) error {
 	if err != nil {
 		return err
 	}
-	if in.Version != s.Version {
+	syncAction := action == "push" || action == "pull"
+	if !syncAction && in.Version != s.Version {
 		return Stale
 	}
 	staged := false
@@ -54,6 +55,9 @@ func (r Repo) Apply(ctx context.Context, action string, in Mutation) error {
 			return Blocked
 		}
 		staged = staged || f.Index != ""
+	}
+	if syncAction {
+		return r.syncBranch(ctx, s, action, in)
 	}
 	if action == "stage-all" || action == "unstage-all" {
 		if !in.Confirm {

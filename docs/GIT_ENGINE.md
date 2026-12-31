@@ -21,3 +21,7 @@ History passes a single literal path to native git log with --follow or --full-h
 Status parses NUL-delimited porcelain v2 records including original rename paths and separate index/worktree states. Status output is capped at 8 MiB. Dirty content inside nested submodules is excluded. Open the submodule directly to inspect its worktree. Non-UTF-8 paths and literal backslash paths have limited support. File changes are staged through add and unstaged through restore --staged, using rm --cached before the initial commit.
 
 Commit messages travel via stdin. Amend saves HEAD using update-ref before commit --amend. The normal history view excludes private backup refs. Fixup resolves a hexadecimal target to a commit and checks ancestry before invoking commit --fixup. Git writes the target subject in the fixup title. Review the autosquash plan separately, particularly when multiple commits share a subject.
+
+## Push and pull
+
+The sync preview reads the checked-out branch from status and the upstream and push mappings from for-each-ref. The selector offers configured remotes. In the absence of a mapping it defaults to origin or the sole configured remote, using a same-name branch. Push sends an explicit branch refspec, disables automatic tag following and sets upstream on first publication. Pull requests fast-forward only, disabling rebase and autostash. Neither operation recursively syncs submodules.

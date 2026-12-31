@@ -710,3 +710,46 @@ button:disabled {
 .blame code:last-child {
   white-space: pre;
 }
+.syncDialog {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  font-size: 13px;
+}
+.syncDialog > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.syncDialog select,
+.syncDialog code {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 4px;
+  min-width: 0;
+}
+.syncDialog select {
+  flex: 1;
+}
+.syncDialog code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--blue);
+}
+.syncDialog p,
+.syncDialog small {
+  margin: 0;
+}
+.syncDialog [role="alert"] {
+  color: #ffa29f;
+}
+.syncActions {
+  justify-content: flex-end;
+}
+@media (max-width: 900px) {
+  .syncButton span {
+    display: none;
+  }
+}

@@ -34,8 +34,16 @@ func worktree(api *http.ServeMux, repo repository.Repository, readonly bool) {
 	if readonly {
 		return
 	}
+	handle(api, "sync", func(req *http.Request) (any, error) {
+		s, err := r.Status(req.Context())
+		if err != nil {
+			return nil, err
+		}
+		q := req.URL.Query()
+		return r.PlanSync(req.Context(), s, q.Get("action"), q.Get("remote"))
+	})
 	var mu sync.Mutex
-	for _, action := range []string{"stage", "unstage", "stage-all", "unstage-all", "commit"} {
+	for _, action := range []string{"stage", "unstage", "stage-all", "unstage-all", "commit", "push", "pull"} {
 		route(api, "POST", action, func(req *http.Request) (any, error) {
 			if req.Header.Get("Origin") != "http://"+req.Host || req.Header.Get("Content-Type") != "application/json" {
 				return nil, git.Invalid

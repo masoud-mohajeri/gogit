@@ -30,3 +30,7 @@ History requests the next cursor on scroll within 12 rows of the end. Rendering 
 ## Write API
 
 The repository response includes Readonly. Optional base on commit details and diff requests compares two full commit IDs. Write-enabled sessions register POST stage, unstage, stage-all, unstage-all and commit under /api/v1. All require Version from status. Single-file operations take Path. Commit takes Mode (simple, amend or fixup), Message or Target. Confirm is required for amend, bulk and partial-index replacements. A 409 response requires review before retrying. See SECURITY.md for the trust boundary.
+
+### Remote synchronization
+
+In writable sessions, GET /api/v1/sync accepts action (push or pull) and an optional configured remote name. It resolves a local preview without contacting the remote. POST /api/v1/push and POST /api/v1/pull take Remote, Confirm and the preview Version. The server rebuilds the preview under the shared mutation lock. The browser refreshes repository data on completion or failure.

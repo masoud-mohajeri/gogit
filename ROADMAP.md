@@ -24,7 +24,11 @@ Remaining Git workflows are grouped using the [IntelliJ IDEA Git integration gui
 | --- | --- |
 | Change review | Hunk and line staging, discard safeguards, side-by-side diff, folder comparison, changelists and shelving |
 | Repository management | Clone, initialize, branch and tag writes, multiple roots, linked worktree management |
-| Sync | Remotes, fetch, pull, push, upstream tracking, credential and terminal interaction |
+| Sync | Remote management, standalone fetch, upstream editing, force-with-lease and interactive terminal prompts |
 | Integrate | Merge, cherry-pick, revert, reset, stash, interactive rebase, conflict resolution |
 | Recovery | Reflog browser, backup restore and operation history |
 | Hosted reviews | Optional GitHub pull request and GitLab merge request workflows, keeping the local client independent |
+
+## Phase 4 progress
+
+Toolbar push and fast-forward pull use a local preview, remote selector, confirmation and stale-state checks. Ordinary push supports setting an initial upstream. Force push and automatic divergence resolution are outside this increment.

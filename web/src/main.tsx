@@ -33,6 +33,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
 import { BranchPicker, FilePicker } from "./Navigation";
 import { Worktree } from "./Worktree";
+import { Sync } from "./Sync";
 import { get, watch, type Repo, type Ref } from "./api";
 import { History } from "./History";
 import { Split, usePrefs } from "./prefs";
@@ -133,6 +134,7 @@ function App() {
           select={select}
         />
         <span className="grow" />
+        <Sync repo={data} refresh={refresh} />
         <button title="Refresh repository" onClick={refresh}>
           <RefreshCw />
         </button>

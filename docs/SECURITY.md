@@ -17,3 +17,9 @@ POST requests require a matching Origin and JSON body in addition to the bearer 
 Each operation rechecks a digest of porcelain status, HEAD, index object IDs and size/mtime for worktree changes. This detects common stale UI states. It cannot lock out another process between the check and Git execution, or detect every change with preserved timestamps. Native Git performs its own locking.
 
 Writes intentionally preserve configured hooks, filters and signing. These can execute arbitrary local code. Git terminal prompts are disabled and commands time out after 90 seconds. A timeout or hook error can leave side effects. Inspect Git state before retrying. Terminal-only signing and interactive hooks may need to be run outside gogit.
+
+### Remote access
+
+Push and pull require explicit confirmation and a configured remote name. The API does not accept a URL, refspec or force flag. The preview version includes the effective URL, branch targeting and local status. Remote URLs and raw transport errors stay out of responses. Only one effective destination per operation is supported. A preview is local and cannot detect a change on the remote. Git enforces ordinary push and fast-forward pull rules when connecting.
+
+Only sync trusted repositories. Native Git can run remote helpers, SSH commands, hooks and credential helpers. A failed pull may already have updated remote-tracking refs. A timed-out push may already have reached the server.

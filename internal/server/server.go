@@ -36,7 +36,7 @@ func route(m *http.ServeMux, method, path string, fn endpoint) {
 			switch err {
 			case git.Stale, git.Blocked:
 				code, msg = 409, err.Error()
-			case git.Target, git.Rejected, git.Timeout:
+			case git.Target, git.Rejected, git.Timeout, git.SyncUnavailable, git.PushRejected, git.PullRejected:
 				code, msg = 422, err.Error()
 			}
 			w.WriteHeader(code)

@@ -2,11 +2,11 @@
 
 **Git in your terminal. Clarity in your browser.**
 
-Run `gogit` in a Git worktree to explore the commit graph, trace a file across renames, review a patch and commit staged changes. A single Go executable serves the browser UI on loopback and calls your installed Git. No account, telemetry, database or network connection is required at runtime.
+Run `gogit` in a Git worktree to explore the commit graph, trace a file across renames, review a patch and commit staged changes. A single Go executable serves the browser UI on loopback and calls your installed Git. Local browsing works offline. Push and pull use your existing Git remotes and authentication.
 
 ![gogit demo showing the Git commit graph, file history, staging a Go source file and creating a fixup commit by hash](docs/gogit.gif)
 
-[Quick start](#quick-start) · [File history](#find-a-change) · [Commit modes](#stage-and-commit) · [Development](#development) · [Agent guide](#coding-agents)
+[Quick start](#quick-start) · [File history](#find-a-change) · [Commit modes](#stage-and-commit) · [Push and pull](#push-and-pull) · [Development](#development) · [Agent guide](#coding-agents)
 
 ## Quick start
 
@@ -56,6 +56,15 @@ Search results and file histories omit graph edges because intermediate parents 
 
 Amending published history affects collaborators. Backup refs under `refs/gogit/backups/` preserve committed snapshots only. Staging can replace edits held exclusively in the index. Avoid concurrent Git writes during operations.
 
+## Push and pull
+
+Choose **Push** or **Pull** in the header. Check the remote and branch direction before confirming. Both operations use the checked-out branch, even if you filtered the graph to another branch.
+
+- **Push** publishes one branch without forcing. A first push sets the upstream when none is configured.
+- **Pull** fetches the selected branch and only advances the local branch by fast-forward. If the histories diverge, reconcile them in Git before retrying.
+
+Use a trusted repository with a configured remote. Terminal prompts are disabled. Set up your SSH agent or credential helper before syncing. If a command times out, check local and remote state before retrying.
+
 ## Keyboard shortcuts
 
 | Keys | Action |
@@ -66,6 +75,11 @@ Amending published history affects collaborators. Backup refs under `refs/gogit/
 | ↑ / ↓ | Select the previous or next row |
 | Shift-click | Select a range |
 | Escape | Clear focused search or close a dialog |
+
+## TODO
+
+- [ ] Add a JARVIS-inspired theme.
+- [ ] Add tools to review and resolve Git conflicts.
 
 ## Development
 
